@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de Indicadores · CET 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:           #FFFFFF;
+    --bg-page:      #F4F2EE;
+    --bg-card:      #FFFFFF;
+    --bg-section:   #F9F8F6;
+    --border:       #E2DDD5;
+    --border-strong:#C8C0B4;
+
+    --gold:         #9A6F20;
+    --gold-light:   #F5EDD8;
+    --gold-border:  #D4A84B;
+
+    --text:         #1A1713;
+    --text-mid:     #4A4540;
+    --text-muted:   #7A7268;
+    --text-dim:     #A89E92;
+
+    --teal:         #0D7A5F;
+    --teal-bg:      #E6F5F1;
+    --teal-border:  #5DBFA5;
+
+    --blue:         #1B5FA8;
+    --blue-bg:      #E8F0FA;
+
+    --coral:        #B84C1A;
+    --coral-bg:     #FAEDE6;
+    --coral-border: #E07A50;
+
+    --green:        #1E7A3A;
+    --green-bg:     #E8F5ED;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-page);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .page-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .page-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .page-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .page-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .page-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .badge {
+    background: var(--gold-light);
+    border: 1px solid var(--gold-border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .corte-date {
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* ── NAV ── */
+  .nav-pills {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .nav-pill {
+    padding: 7px 20px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    transition: all 0.18s;
+  }
+
+  .nav-pill:hover {
+    border-color: var(--gold-border);
+    color: var(--gold);
+    background: var(--gold-light);
+  }
+
+  .nav-pill.active {
+    background: var(--gold-light);
+    border-color: var(--gold-border);
+    color: var(--gold);
+  }
+
+  /* ── INDICATOR BLOCK ── */
+  .indicator-block {
+    margin-bottom: 40px;
+  }
+
+  .ind-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  .ind-title-wrap {}
+
+  .ind-number {
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    font-weight: 500;
+  }
+
+  .ind-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .ind-badge {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    border: 1px solid;
+    font-weight: 500;
+  }
+
+  .ind-badge.teal  { color: var(--teal);  border-color: var(--teal-border); background: var(--teal-bg); }
+  .ind-badge.coral { color: var(--coral); border-color: var(--coral-border); background: var(--coral-bg); }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .kpi-card.accent-gold::before  { background: var(--gold-border); }
+  .kpi-card.accent-teal::before  { background: var(--teal-border); }
+  .kpi-card.accent-blue::before  { background: #5B9BD5; }
+  .kpi-card.accent-coral::before { background: var(--coral-border); }
+
+  .kpi-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* ── CHART CARDS ── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .chart-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .chart-card-label {
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chart-card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .legend-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .leg-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* ── MONTHLY TABLE ── */
+  .monthly-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .monthly-table th {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 500;
+    padding: 6px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .monthly-table td {
+    padding: 10px 10px;
+    border-bottom: 1px solid #F0EDE8;
+    color: var(--text-muted);
+    vertical-align: middle;
+  }
+
+  .monthly-table tr:last-child td { border-bottom: none; }
+
+  .monthly-table td.val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .pct-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .pct-pill.over  { background: var(--teal-bg);  color: var(--teal);  }
+  .pct-pill.under { background: var(--coral-bg); color: var(--coral); }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 40px 0;
+  }
+
+  /* ── FOOTER ── */
+  .page-footer {
+    margin-top: 52px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 700px) {
+    .page-wrap { padding: 20px 14px 60px; }
+    .page-title { font-size: 22px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .page-header { flex-direction: column; gap: 14px; }
+    .page-header-right { align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <p class="page-eyebrow">Centro de Empleo y Talento · Colsubsidio</p>
+      <h1 class="page-title">Tablero de Indicadores</h1>
+      <p class="page-subtitle">Seguimiento de metas 2026 · Enero – Marzo</p>
+    </div>
+    <div class="page-header-right">
+      <span class="badge">Corte: Marzo 2026</span>
+      <span class="corte-date">Departamento de Productividad</span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-pills">
+    <button class="nav-pill active" onclick="window.scrollTo(0,0)">Resumen</button>
+    <button class="nav-pill" onclick="document.getElementById('sec-ori').scrollIntoView({behavior:'smooth'})">Orientación</button>
+    <button class="nav-pill" onclick="document.getElementById('sec-rad').scrollIntoView({behavior:'smooth'})">Radicación</button>
+  </div>
+
+  <!-- ══ INDICADOR 01: ORIENTACIÓN ══ -->
+  <div class="indicator-block" id="sec-ori">
+    <div class="ind-header">
+      <div class="ind-title-wrap">
+        <p class="ind-number">Indicador 01</p>
+        <h2 class="ind-title">Orientación Laboral</h2>
+      </div>
+      <span class="ind-badge teal">111.7% acumulado</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card accent-gold">
+        <div class="kpi-label">Real 2026 acumulado</div>
+        <div class="kpi-value" style="color:var(--gold);">11,981</div>
+        <div class="kpi-sub">Ene 3,436 · Feb 4,297 · Mar 4,248</div>
+      </div>
+      <div class="kpi-card accent-teal">
+        <div class="kpi-label">Cumplimiento acumulado</div>
+        <div class="kpi-value" style="color:var(--teal);">111.7%</div>
+        <div class="kpi-sub">Meta acumulada: 10,718</div>
+      </div>
+      <div class="kpi-card accent-blue">
+        <div class="kpi-label">Brecha acumulada</div>
+        <div class="kpi-value" style="color:var(--teal);">+1,263</div>
+        <div class="kpi-sub">Por encima de la meta trimestral</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-card-label">Evolución mensual · líneas y área</div>
+        <div class="legend-row">
+          <div class="leg-item"><span class="leg-dot" style="background:#3A6EA8;"></span>Real 2025</div>
+          <div class="leg-item"><span class="leg-dot" style="background:#B07D1A;border:1px dashed #B07D1A;"></span>Meta 2026</div>
+          <div class="leg-item"><span class="leg-dot" style="background:#0D7A5F;"></span>Real 2026</div>
+        </div>
+        <div class="chart-wrap" style="height:220px;">
+          <canvas id="chartOriLine"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-label">Detalle mensual</div>
+        <table class="monthly-table">
+          <thead>
+            <tr><th>Mes</th><th>Meta</th><th>Real</th><th>%</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Ene</td><td class="val">3,125</td><td class="val">3,436</td><td><span class="pct-pill over">110%</span></td></tr>
+            <tr><td>Feb</td><td class="val">3,570</td><td class="val">4,297</td><td><span class="pct-pill over">120%</span></td></tr>
+            <tr><td>Mar</td><td class="val">4,023</td><td class="val">4,248</td><td><span class="pct-pill over">106%</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-card-label">Acumulado progresivo · área comparativa</div>
+        <div class="legend-row">
+          <div class="leg-item"><span class="leg-dot" style="background:#B07D1A;"></span>Meta acumulada</div>
+          <div class="leg-item"><span class="leg-dot" style="background:#0D7A5F;"></span>Real 2026 acum.</div>
+          <div class="leg-item"><span class="leg-dot" style="background:#3A6EA8;"></span>Real 2025 acum.</div>
+        </div>
+        <div class="chart-wrap" style="height:180px;">
+          <canvas id="chartOriAcum"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-label">Brecha mensual · real vs meta</div>
+        <div class="legend-row">
+          <div class="leg-item"><span class="leg-dot" style="background:#0D7A5F;"></span>Superávit</div>
+        </div>
+        <div class="chart-wrap" style="height:180px;">
+          <canvas id="chartOriBre"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- ══ INDICADOR 02: RADICACIÓN ══ -->
+  <div class="indicator-block" id="sec-rad">
+    <div class="ind-header">
+      <div class="ind-title-wrap">
+        <p class="ind-number">Indicador 02</p>
+        <h2 class="ind-title">Radicación a Subsidio</h2>
+      </div>
+      <span class="ind-badge coral">110.4% acumulado</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card accent-gold">
+        <div class="kpi-label">Real 2026 acumulado</div>
+        <div class="kpi-value" style="color:var(--gold);">6,816</div>
+        <div class="kpi-sub">Ene 1,929 · Feb 2,439 · Mar 2,448</div>
+      </div>
+      <div class="kpi-card accent-coral">
+        <div class="kpi-label">Cumplimiento acumulado</div>
+        <div class="kpi-value" style="color:var(--coral);">110.4%</div>
+        <div class="kpi-sub">Meta acumulada: 6,182</div>
+      </div>
+      <div class="kpi-card accent-coral">
+        <div class="kpi-label">Brecha acumulada</div>
+        <div class="kpi-value" style="color:var(--coral);">+634</div>
+        <div class="kpi-sub">Por encima de la meta trimestral</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-card-label">Evolución mensual · líneas y área</div>
+        <div class="legend-row">
+          <div class="leg-item"><span class="leg-dot" style="background:#B07D1A;"></span>Meta 2026</div>
+          <div class="leg-item"><span class="leg-dot" style="background:#B84C1A;"></span>Real 2026</div>
+        </div>
+        <div class="chart-wrap" style="height:220px;">
+          <canvas id="chartRadLine"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-label">Detalle mensual</div>
+        <table class="monthly-table">
+          <thead>
+            <tr><th>Mes</th><th>Meta</th><th>Real</th><th>%</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Ene</td><td class="val">1,803</td><td class="val">1,929</td><td><span class="pct-pill over">107%</span></td></tr>
+            <tr><td>Feb</td><td class="val">2,060</td><td class="val">2,439</td><td><span class="pct-pill over">118%</span></td></tr>
+            <tr><td>Mar</td><td class="val">2,319</td><td class="val">2,448</td><td><span class="pct-pill over">106%</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-card-label">Acumulado progresivo · área comparativa</div>
+        <div class="legend-row">
+          <div class="leg-item"><span class="leg-dot" style="background:#B07D1A;"></span>Meta acumulada</div>
+          <div class="leg-item"><span class="leg-dot" style="background:#B84C1A;"></span>Real 2026 acum.</div>
+        </div>
+        <div class="chart-wrap" style="height:180px;">
+          <canvas id="chartRadAcum"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-label">Brecha mensual · real vs meta</div>
+        <div class="legend-row">
+          <div class="leg-item"><span class="leg-dot" style="background:#B84C1A;"></span>Superávit</div>
+        </div>
+        <div class="chart-wrap" style="height:180px;">
+          <canvas id="chartRadBre"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="page-footer">
+    <span class="footer-logo">Colsubsidio · CET</span>
+    <span>Departamento de Productividad · 2026</span>
+    <span>Corte: Marzo 2026</span>
+  </div>
+
+</div>
+
+<script>
+const LABELS = ['Ene','Feb','Mar'];
+const ORI_25  = [2541, 3382, 2670];
+const ORI_M26 = [3125, 3570, 4023];
+const ORI_26  = [3436, 4297, 4248];
+const RAD_M26 = [1803, 2060, 2319];
+const RAD_26  = [1929, 2439, 2448];
+
+const acum = arr => arr.map((_,i) => arr.slice(0,i+1).reduce((a,b)=>a+b,0));
+
+const TT = {
+  backgroundColor: '#FFFFFF',
+  borderColor: '#D4A84B',
+  borderWidth: 1,
+  titleColor: '#9A6F20',
+  bodyColor: '#1A1713',
+  padding: 10,
+  callbacks: { label: c => ' ' + c.dataset.label + ': ' + c.raw.toLocaleString('es-CO') }
+};
+
+const XS = {
+  grid: { color: '#F0EDE8' },
+  ticks: { color: '#7A7268', font: { size: 11 } },
+  border: { color: '#E2DDD5' }
+};
+
+const YS = (mn, mx) => ({
+  grid: { color: '#F0EDE8' },
+  ticks: { color: '#7A7268', font: { size: 10 }, callback: v => v.toLocaleString('es-CO') },
+  border: { color: 'transparent' },
+  min: mn, max: mx
+});
+
+function ds(label, data, color, fill=true, dashed=false) {
+  const rgba = (hex, a) => {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return `rgba(${r},${g},${b},${a})`;
+  };
+  return {
+    label, data,
+    borderColor: color,
+    backgroundColor: fill ? rgba(color, 0.1) : 'transparent',
+    fill: fill,
+    tension: 0.4,
+    borderDash: dashed ? [6,4] : [],
+    pointRadius: 5,
+    pointBackgroundColor: color,
+    pointBorderColor: '#FFFFFF',
+    pointBorderWidth: 2,
+    borderWidth: 2.2
+  };
+}
+
+function makeChart(id, datasets, mn, mx, ttCallbacks) {
+  new Chart(document.getElementById(id), {
+    type: 'line',
+    data: { labels: LABELS, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ...TT, callbacks: ttCallbacks || TT.callbacks } },
+      scales: { x: XS, y: YS(mn, mx) }
+    }
+  });
+}
+
+/* Orientación — evolución */
+makeChart('chartOriLine', [
+  ds('Real 2025', ORI_25, '#3A6EA8'),
+  ds('Meta 2026', ORI_M26, '#B07D1A', true, true),
+  ds('Real 2026', ORI_26, '#0D7A5F')
+], 2000, 5000);
+
+/* Orientación — acumulado */
+makeChart('chartOriAcum', [
+  ds('Real 2025 acum.', acum(ORI_25), '#3A6EA8'),
+  ds('Meta acumulada',  acum(ORI_M26), '#B07D1A', true, true),
+  ds('Real 2026 acum.', acum(ORI_26),  '#0D7A5F')
+], 0, 14000);
+
+/* Orientación — brecha */
+const brOri = ORI_26.map((v,i) => v - ORI_M26[i]);
+new Chart(document.getElementById('chartOriBre'), {
+  type: 'line',
+  data: { labels: LABELS, datasets: [{
+    label: 'Brecha', data: brOri,
+    borderColor: '#0D7A5F', backgroundColor: 'rgba(13,122,95,0.12)',
+    fill: 'origin', tension: 0.4,
+    pointRadius: 5, pointBackgroundColor: '#0D7A5F',
+    pointBorderColor: '#FFFFFF', pointBorderWidth: 2, borderWidth: 2.2
+  }]},
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { ...TT, callbacks: { label: c => ' Brecha: +' + c.raw.toLocaleString('es-CO') } } },
+    scales: { x: XS, y: { ...YS(0, 900), ticks: { ...YS(0,900).ticks, callback: v => (v>0?'+':'') + v.toLocaleString('es-CO') } } }
+  }
+});
+
+/* Radicación — evolución */
+makeChart('chartRadLine', [
+  ds('Meta 2026', RAD_M26, '#B07D1A', true, true),
+  ds('Real 2026', RAD_26,  '#B84C1A')
+], 1500, 2800);
+
+/* Radicación — acumulado */
+makeChart('chartRadAcum', [
+  ds('Meta acumulada',  acum(RAD_M26), '#B07D1A', true, true),
+  ds('Real 2026 acum.', acum(RAD_26),  '#B84C1A')
+], 0, 8000);
+
+/* Radicación — brecha */
+const brRad = RAD_26.map((v,i) => v - RAD_M26[i]);
+new Chart(document.getElementById('chartRadBre'), {
+  type: 'line',
+  data: { labels: LABELS, datasets: [{
+    label: 'Brecha', data: brRad,
+    borderColor: '#B84C1A', backgroundColor: 'rgba(184,76,26,0.1)',
+    fill: 'origin', tension: 0.4,
+    pointRadius: 5, pointBackgroundColor: '#B84C1A',
+    pointBorderColor: '#FFFFFF', pointBorderWidth: 2, borderWidth: 2.2
+  }]},
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { ...TT, callbacks: { label: c => ' Brecha: +' + c.raw.toLocaleString('es-CO') } } },
+    scales: { x: XS, y: { ...YS(0, 500), ticks: { ...YS(0,500).ticks, callback: v => (v>0?'+':'') + v.toLocaleString('es-CO') } } }
+  }
+});
+</script>
+</body>
+</html>
